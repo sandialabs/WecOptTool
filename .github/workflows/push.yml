@@ -29,6 +29,7 @@ jobs:
           miniforge-variant: Miniforge3
           miniforge-version: latest
           activate-environment: test-env
+          python-version: ${{ matrix.python-version }}
 
     # install libglu on ubuntu.
     - name: Install libglu
@@ -40,9 +41,9 @@ jobs:
       shell: bash -l {0}
       run: |
         conda activate test-env
-        python3 -m pip install --upgrade pip
-        pip3 install gmsh pygmsh coveralls pytest
-        pip3 install .
+        python -m pip install --upgrade pip
+        python -m pip install gmsh pygmsh coveralls pytest
+        python -m pip install .
 
     # run all tests & coverage
     - name: Run Test
