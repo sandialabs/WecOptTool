@@ -42,6 +42,8 @@ jobs:
       shell: bash -l {0}
       run: |
         conda activate test-env
+        python --version
+        conda install -y -c conda-forge jax jaxlib
         python -m pip install --upgrade pip
         python -m pip install gmsh pygmsh coveralls pytest
         python -m pip install .
