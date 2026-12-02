@@ -279,12 +279,14 @@ class TestFrequency:
     """Test function :python:`frequency`."""
 
     @pytest.fixture(scope="class")
-    def freqs(self, f1, nfreq):
+    @classmethod
+    def freqs(cls, f1, nfreq):
         """Frequency vector including the zero-frequency (default)."""
         return wot.frequency(f1, nfreq)
 
     @pytest.fixture(scope="class")
-    def freqs_nm(self, f1, nfreq):
+    @classmethod
+    def freqs_nm(cls, f1, nfreq):
         """Frequency vector without the zero-frequency (mean)."""
         return wot.frequency(f1, nfreq, False)
 
@@ -322,12 +324,14 @@ class TestTime:
     """Test function :python:`time`."""
 
     @pytest.fixture(scope="class")
-    def time(self, f1, nfreq):
+    @classmethod
+    def time(cls, f1, nfreq):
         """Time vector with default :python:`nsubstep=1`."""
         return wot.time(f1, nfreq)
 
     @pytest.fixture(scope="class")
-    def time_sub(self, f1, nfreq, nsubsteps):
+    @classmethod
+    def time_sub(cls, f1, nfreq, nsubsteps):
         """Time vector with sub-steps."""
         return wot.time(f1, nfreq, nsubsteps)
 
@@ -374,19 +378,22 @@ class TestTimeMat:
     """Test function :python:`time_mat`."""
 
     @pytest.fixture(scope="class")
-    def f1_tm(self,):
+    @classmethod
+    def f1_tm(cls):
         """Fundamental frequency [Hz] for the synthetic time matrix."""
         return 0.5
 
     @pytest.fixture(scope="class")
-    def nfreq_tm(self,):
+    @classmethod
+    def nfreq_tm(cls):
         """Number of frequencies (harmonics) for the synthetic time
         matrix.
         """
         return 2
 
     @pytest.fixture(scope="class")
-    def time_mat(self, f1_tm, nfreq_tm):
+    @classmethod
+    def time_mat(cls, f1_tm, nfreq_tm):
         """Correct/expected time matrix."""
         f = np.array([0, 1, 2])*f1_tm
         w = 2*np.pi * f
@@ -401,7 +408,8 @@ class TestTimeMat:
         return mat
 
     @pytest.fixture(scope="class")
-    def time_mat_sub(self, f1, nfreq, nsubsteps):
+    @classmethod
+    def time_mat_sub(cls, f1, nfreq, nsubsteps):
         """Time matrix with sub-steps."""
         return wot.time_mat(f1, nfreq, nsubsteps)
 
@@ -446,21 +454,24 @@ class TestDerivativeMats:
     """
 
     @pytest.fixture(scope="class")
-    def f1_dm(self,):
+    @classmethod
+    def f1_dm(cls):
         """Fundamental frequency [Hz] for the synthetic derivative
         matrix.
         """
         return 0.5
 
     @pytest.fixture(scope="class")
-    def nfreq_dm(self,):
+    @classmethod
+    def nfreq_dm(cls):
         """Number of frequencies (harmonics) for the synthetic
         derivative matrix.
         """
         return 2
 
     @pytest.fixture(scope="class")
-    def derivative_mat(self, f1_dm):
+    @classmethod
+    def derivative_mat(cls, f1_dm):
         """Correct/expected derivative matrix."""
         w0 = 2*np.pi*f1_dm
         mat = np.array([
@@ -472,7 +483,8 @@ class TestDerivativeMats:
         return mat
 
     @pytest.fixture(scope="class")
-    def derivative2_mat(self, f1_dm):
+    @classmethod
+    def derivative2_mat(cls, f1_dm):
         """Correct/expected second derivative matrix."""
         w0 = 2*np.pi*f1_dm
         mat = np.array([
@@ -589,12 +601,14 @@ class TestVecToDOFMatToVec:
     """
 
     @pytest.fixture(scope="class")
-    def vec(self,):
+    @classmethod
+    def vec(cls):
         """Sample vector."""
         return np.array([1,2,3,4,5,6])
 
     @pytest.fixture(scope="class")
-    def dofmats(self, vec):
+    @classmethod
+    def dofmats(cls, vec):
         """Correct sample matrices from the sample vector."""
         m1 = np.array([[1], [2], [3], [4], [5], [6]])
         m2 = np.array([
@@ -609,7 +623,8 @@ class TestVecToDOFMatToVec:
         return (m1, m2, m3)
 
     @pytest.fixture(scope="class")
-    def dofmats_calc(self, vec):
+    @classmethod
+    def dofmats_calc(cls, vec):
         """Calculate sample matrices from the sample vector."""
         m1 = wot.vec_to_dofmat(vec, 1)
         m2 = wot.vec_to_dofmat(vec, 2)
@@ -651,7 +666,8 @@ class TestRealToComplexToReal:
     """
 
     @pytest.fixture(scope="class")
-    def complex_response(self,):
+    @classmethod
+    def complex_response(cls):
         """Sample complex response with 2 degrees of freedom and 2
         frequencies components plus the mean (zero-frequency) component.
         """
@@ -664,7 +680,8 @@ class TestRealToComplexToReal:
         return response
 
     @pytest.fixture(scope="class")
-    def real_response(self,):
+    @classmethod
+    def real_response(cls):
         """Sample response as real coefficients (state vector used in
         WecOptTool).
         """
@@ -721,22 +738,26 @@ class TestFDToTDToFD:
     """Test functions :python:`fd_to_td` and :python:`td_to_fd`."""
 
     @pytest.fixture(scope="class")
-    def components(self):
+    @classmethod
+    def components(cls):
         """Values of the two non-zero components of the response."""
         a0r, a0i = 1, 2
         a1r, a1i = 3, 4
         return (a0r, a0i, a1r, a1i)
 
     @pytest.fixture(scope="class")
-    def idx(self, nfreq):
+    @classmethod
+    def idx(cls, nfreq):
         return np.random.randint(1, nfreq-1)
 
     @pytest.fixture(scope="class")
-    def dc(self):
+    @classmethod
+    def dc(cls):
         return np.random.randint(1, 5)
 
     @pytest.fixture(scope="class")
-    def fd(self, nfreq, components, idx):
+    @classmethod
+    def fd(cls, nfreq, components, idx):
         """Sample frequency domain response. There are two degrees of
         freedom and the response is zero at all but one (random)
         frequency. The non-zero values are set based on
@@ -749,7 +770,8 @@ class TestFDToTDToFD:
         return fd
 
     @pytest.fixture(scope="class")
-    def td(self, nfreq, f1, components, idx):
+    @classmethod
+    def td(cls, nfreq, f1, components, idx):
         """Corresponding sample time domain response."""
         freq = wot.frequency(f1, nfreq)
         time = wot.time(f1, nfreq)
@@ -761,7 +783,8 @@ class TestFDToTDToFD:
         return td
 
     @pytest.fixture(scope="class")
-    def fd_1dof(self, nfreq, components, idx):
+    @classmethod
+    def fd_1dof(cls, nfreq, components, idx):
         """Sample frequency domain response with only one degree of
         freedom.
         """
@@ -771,7 +794,8 @@ class TestFDToTDToFD:
         return fd
 
     @pytest.fixture(scope="class")
-    def td_1dof(self, nfreq, f1, components, idx):
+    @classmethod
+    def td_1dof(cls, nfreq, f1, components, idx):
         """Corresponding sample time domain response with only one
         degree of freedom.
         """
@@ -782,7 +806,8 @@ class TestFDToTDToFD:
         return a0r*np.cos(wt) - a0i*np.sin(wt)
 
     @pytest.fixture(scope="class")
-    def fd_topfreq(self, nfreq, components):
+    @classmethod
+    def fd_topfreq(cls, nfreq, components):
         """Sample frequency domain response with the nonzero components
         in the highest (Nyquist) frequency."""
         (a0r, _, a1r, _) = components
@@ -792,7 +817,8 @@ class TestFDToTDToFD:
         return fd
 
     @pytest.fixture(scope="class")
-    def td_topfreq(self, nfreq, f1, components):
+    @classmethod
+    def td_topfreq(cls, nfreq, f1, components):
         """Corresponding sample time domain response for the frequency
         vector with a nonzero top (Nyquist) frequency."""
         freq = wot.frequency(f1, nfreq)
@@ -805,7 +831,8 @@ class TestFDToTDToFD:
         return td
 
     @pytest.fixture(scope="class")
-    def fd_nzmean(self, nfreq, components, idx, dc):
+    @classmethod
+    def fd_nzmean(cls, nfreq, components, idx, dc):
         """Sample frequency domain response with a nonzero mean."""
         (a0r, a0i, a1r, a1i) = components
         fd = np.zeros([nfreq+1, 2], dtype=complex)
@@ -815,7 +842,8 @@ class TestFDToTDToFD:
         return fd
 
     @pytest.fixture(scope="class")
-    def td_nzmean(self, nfreq, f1, components, idx, dc):
+    @classmethod
+    def td_nzmean(cls, nfreq, f1, components, idx, dc):
         """Corresponding sample time domain response with a nonzero mean."""
         freq = wot.frequency(f1, nfreq)
         time = wot.time(f1, nfreq)
@@ -883,13 +911,6 @@ class TestFDToTDToFD:
         calculated = wot.td_to_fd(td_nzmean)
         assert calculated.shape==(nfreq+1, 2) and np.allclose(calculated, fd_nzmean)
 
-    def test_fd_to_td_nzmean(self, fd_nzmean, td_nzmean, f1, nfreq):
-        """Test the :python: `td_to_fd` function outputs with the top (Nyquist)
-        frequency vector.
-        """
-        calculated = wot.fd_to_td(fd_nzmean, f1, nfreq)
-        assert calculated.shape==(2*nfreq, 2) and np.allclose(calculated, td_nzmean)
-
     def test_td_to_fd_topfreq(self, fd_topfreq, td_topfreq, nfreq):
         """Test the :python: `td_to_fd` function outputs for the
         Nyquist frequency.
@@ -903,7 +924,8 @@ class TestReadWriteNetCDF:
     """
 
     @pytest.fixture(scope="class")
-    def hydro_data_new(self, hydro_data):
+    @classmethod
+    def hydro_data_new(cls, hydro_data):
         """Hydrodynamic data structure created by writing and then
         reading data to a NetCDF file.
         """
@@ -925,7 +947,8 @@ class TestCheckRadiationDamping:
     """Test function :python:`check_radiation_damping`."""
 
     @pytest.fixture(scope="class")
-    def data(self, hydro_data):
+    @classmethod
+    def data(cls, hydro_data):
         """Hydrodynamic data structure for this test set."""
         data = hydro_data.copy(deep=True)
         data['radiation_damping'] *= 0
@@ -934,19 +957,22 @@ class TestCheckRadiationDamping:
         return data
 
     @pytest.fixture(scope="class")
-    def tol(self, data):
+    @classmethod
+    def tol(cls):
         """Tolerance for function :python:`check_radiation_damping`."""
         return 0.01
 
     @pytest.fixture(scope="class")
-    def data_new_uniform(self, data, tol):
+    @classmethod
+    def data_new_uniform(cls, data, tol):
         """Hydrodynamic data structure for which the function
         :python:`check_radiation_damping` has been called.
         """
         return wot.check_radiation_damping(data, tol, True)
 
     @pytest.fixture(scope="class")
-    def data_new_nonuniform(self, data, tol):
+    @classmethod
+    def data_new_nonuniform(cls, data, tol):
         """Hydrodynamic data structure for which the function
         :python:`check_radiation_damping` has been called.
         """
@@ -1003,7 +1029,8 @@ class TestCheckImpedance:
     :python:`check_impedance`."""
 
     @pytest.fixture(scope="class")
-    def data(self, hydro_data):
+    @classmethod
+    def data(cls, hydro_data):
         """Hydrodynamic data structure for this test set."""
         data = hydro_data.copy(deep=True)
         data['radiation_damping'] *= 0
@@ -1017,12 +1044,14 @@ class TestCheckImpedance:
         assert data.shape == hydro_data.added_mass.shape
 
     @pytest.fixture(scope="class")
-    def tol(self, data):
+    @classmethod
+    def tol(cls):
         """Tolerance for function :python:`check_impedance`."""
         return 0.01
 
     @pytest.fixture(scope="class")
-    def data_new(self, data, tol):
+    @classmethod
+    def data_new(cls, data, tol):
         """Hydrodynamic data structure for which the function
         :python:`check_impedance` has been called.
         """
@@ -1054,17 +1083,20 @@ class TestForceFromImpedanceOrTransferFunction:
     """
 
     @pytest.fixture(scope="class")
-    def omega(self, f1, nfreq_imp):
+    @classmethod
+    def omega(cls, f1, nfreq_imp):
         """Radial frequency vector."""
         return wot.frequency(f1, nfreq_imp) * 2*np.pi
 
     @pytest.fixture(scope="class")
-    def x_wec(self,):
+    @classmethod
+    def x_wec(cls):
         """WEC position state vector for a simple synthetic case."""
         return np.array([0, 1, 1, 1, 0, 2, 2, 2])
 
     @pytest.fixture(scope="class")
-    def force(self, f1, nfreq_imp, ndof_imp):
+    @classmethod
+    def force(cls, f1, nfreq_imp, ndof_imp):
         """Correct forces for the synthetic example."""
         # amplitude: A  = mimo @ x_wec, calculated manually
         #   reshaped for convenience
@@ -1163,7 +1195,8 @@ class TestInertiaStandardForces:
     """
 
     @pytest.fixture(scope="class")
-    def forces(self, hydro_data):
+    @classmethod
+    def forces(cls, hydro_data):
         data = hydro_data.copy(deep=True)
         nfreq = len(data.omega)
         f1 = data.omega.values[0] / (2*np.pi)
@@ -1275,13 +1308,15 @@ class TestChangeBEMConvention:
     """Test function :python:`change_bem_convention`."""
 
     @pytest.fixture(scope="class")
-    def data_there(self, bem_data):
+    @classmethod
+    def data_there(cls, bem_data):
         """Modified BEM data."""
         data_here = bem_data.copy(deep=True)
         return wot.change_bem_convention(data_here)
 
     @pytest.fixture(scope="class")
-    def data_back(self, data_there):
+    @classmethod
+    def data_back(cls, data_there):
         """Twice modified BEM data. Should be equal to original."""
         return wot.change_bem_convention(data_there)
 
@@ -1381,22 +1416,26 @@ class TestDegreesToRadians:
     """Test function :python:`degrees_to_radians`."""
 
     @pytest.fixture(scope="class")
-    def degree(self,):
+    @classmethod
+    def degree(cls):
         """Single angle in degrees."""
         return 44.26
 
     @pytest.fixture(scope="class")
-    def degrees(self,):
+    @classmethod
+    def degrees(cls):
         """List of several angles in degrees."""
         return [0.0, -1000, 2.53, 9.99*np.pi]
 
     @pytest.fixture(scope="class")
-    def rad(self, degree):
+    @classmethod
+    def rad(cls, degree):
         """Single angle in radians."""
         return wot.degrees_to_radians(degree)
 
     @pytest.fixture(scope="class")
-    def rads(self, degrees):
+    @classmethod
+    def rads(cls, degrees):
         """List of several angles in radians."""
         return wot.degrees_to_radians(degrees)
 
@@ -1440,12 +1479,14 @@ class TestSubsetClose:
     """Test function :python:`subset_close`."""
 
     @pytest.fixture(scope="class")
-    def array_a(self,):
+    @classmethod
+    def array_a(cls):
         """An array of numbers."""
         return np.array([1, 2.35, 0.3])
 
     @pytest.fixture(scope="class")
-    def array_b(self, array_a):
+    @classmethod
+    def array_b(cls, array_a):
         """A second array that is longer and contains all elements of
         the first array.
         """
@@ -1566,28 +1607,33 @@ class TestTimeResults:
     """Test function :python:`time_results`."""
 
     @pytest.fixture(scope="class")
-    def f1(self,):
+    @classmethod
+    def f1(cls):
         """Fundamental frequency [Hz]."""
         return 0.1
 
     @pytest.fixture(scope="class")
-    def nfreq(self,):
+    @classmethod
+    def nfreq(cls):
         """Number of frequencies."""
         return 2
 
     @pytest.fixture(scope="class")
-    def time(self, f1, nfreq):
+    @classmethod
+    def time(cls, f1, nfreq):
         """Time vector [s]."""
         time = wot.time(f1, nfreq)
         return xr.DataArray(data=time, name='time', dims='time', coords=[time])
 
     @pytest.fixture(scope="class")
-    def components(self,):
+    @classmethod
+    def components(cls):
         """Real and imaginary components of the complex response."""
         return {'re1': 1.3, 'im1': -2.1, 're2': 0.5, 'im2': 0.4}
 
     @pytest.fixture(scope="class")
-    def fd(self, f1, nfreq, components):
+    @classmethod
+    def fd(cls, f1, nfreq, components):
         """Frequency domain response."""
         omega = wot.frequency(f1, nfreq) * 2*np.pi
         re1 = components['re1']

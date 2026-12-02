@@ -55,7 +55,8 @@ class TestElevationFD:
     """Test function :python:`waves.elevation_fd`."""
 
     @pytest.fixture(scope="class")
-    def elevation(self, f1, nfreq, directions):
+    @classmethod
+    def elevation(cls, f1, nfreq, directions):
         """Complex sea state elevation amplitude [m] indexed by
         frequency and direction."""
         return wot.waves.elevation_fd(f1, nfreq, directions, 1)
@@ -86,27 +87,32 @@ class TestRegularWave:
     """Test function :python:`waves.regular_wave`."""
 
     @pytest.fixture(scope="class")
-    def dir(self,):
+    @classmethod
+    def dir(cls):
         """Wave direction [degrees]."""
         return np.random.random()*360
 
     @pytest.fixture(scope="class")
-    def freq(self, f1, nfreq):
+    @classmethod
+    def freq(cls, f1, nfreq):
         """Wave frequency [Hz]."""
         return f1*np.random.randint(1, nfreq)
 
     @pytest.fixture(scope="class")
-    def amp(self,):
+    @classmethod
+    def amp(cls):
         """Wave amplitude [m]."""
         return 2.5 * np.random.random()
 
     @pytest.fixture(scope="class")
-    def phase(self,):
+    @classmethod
+    def phase(cls):
         """Wave phase [degrees]."""
         return np.random.random() * 360
 
     @pytest.fixture(scope="class")
-    def elevation(self, f1, nfreq, freq, amp, phase, dir):
+    @classmethod
+    def elevation(cls, f1, nfreq, freq, amp, phase, dir):
         """Complex sea state elevation amplitude [m] indexed by
         frequency and direction."""
         return wot.waves.regular_wave(f1, nfreq, freq, amp, phase, dir)
@@ -153,7 +159,8 @@ class TestLongCrestedWave:
     """Test function :python:`waves.long_crested_wave`."""
 
     @pytest.fixture(scope="class")
-    def ndbc_omnidirectional(self,):
+    @classmethod
+    def ndbc_omnidirectional(cls):
         """Omnidirectional spectrum from NDBC data interpolated at
         desired frequencies.
         """
@@ -166,27 +173,32 @@ class TestLongCrestedWave:
         return spec.sel(time=time).interp(freq=freq)
 
     @pytest.fixture(scope="class")
-    def nfreq(self, ndbc_omnidirectional):
+    @classmethod
+    def nfreq(cls, ndbc_omnidirectional):
         """Number of wave frequencies."""
         return len(ndbc_omnidirectional.freq)
 
     @pytest.fixture(scope="class")
-    def ndir(self, ndbc_omnidirectional):
+    @classmethod
+    def ndir(cls, ndbc_omnidirectional):
         """Number of wave directions."""
         return len(ndbc_omnidirectional.dir)
 
     @pytest.fixture(scope="class")
-    def direction(self, ndbc_omnidirectional, ndir):
+    @classmethod
+    def direction(cls, ndbc_omnidirectional, ndir):
         """Wave direction."""
         return ndbc_omnidirectional.dir.values[np.random.randint(0, ndir)]
 
     @pytest.fixture(scope="class")
-    def nrealizations(self):
+    @classmethod
+    def nrealizations(cls):
         """Number of wave realizations."""
         return 2
 
     @pytest.fixture(scope="class")
-    def elevation(self, ndbc_omnidirectional, direction, nrealizations):
+    @classmethod
+    def elevation(cls, ndbc_omnidirectional, direction, nrealizations):
         """Complex sea state elevation amplitude [m] indexed by
         frequency and direction."""
         elev = wot.waves.long_crested_wave(
@@ -194,22 +206,27 @@ class TestLongCrestedWave:
         return elev
 
     @pytest.fixture(scope="class")
-    def pm_f1(self,):
+    @classmethod
+    def pm_f1(cls):
         """Fundamental frequency for the Pierson-Moskowitz spectrum."""
         return 0.05
 
     @pytest.fixture(scope="class")
-    def pm_nfreq(self,):
+    @classmethod
+    @classmethod
+    def pm_nfreq(cls):
         """Number of frequencies for the Pierson-Moskowitz spectrum."""
         return 100
 
     @pytest.fixture(scope="class")
-    def pm_hs(self,):
+    @classmethod
+    def pm_hs(cls):
         """Significant wave height for Pierson-Moskowitz spectrum."""
         return 5.0
 
     @pytest.fixture(scope="class")
-    def pm_spectrum(self, pm_f1, pm_nfreq, pm_hs):
+    @classmethod
+    def pm_spectrum(cls, pm_f1, pm_nfreq, pm_hs):
         """Pierson-Moskowitz spectrum."""
         Tp = 1.2
         Hs = pm_hs
@@ -267,7 +284,8 @@ class TestIrregularWave:
     """Test function :python:`waves.irregular_wave`."""
 
     @pytest.fixture(scope="class")
-    def ndbc_spectrum(self,):
+    @classmethod
+    def ndbc_spectrum(cls):
         """Spectrum from NDBC data interpolated at desired frequencies.
         """
         f1 = 0.02
@@ -281,12 +299,14 @@ class TestIrregularWave:
         return spec.sel(time=time).interp(freq=freq)
 
     @pytest.fixture(scope="class")
-    def nrealizations(self):
+    @classmethod
+    def nrealizations(cls):
         """Number of wave realizations."""
         return 2
 
     @pytest.fixture(scope="class")
-    def elevation(self, ndbc_spectrum, nrealizations):
+    @classmethod
+    def elevation(cls, ndbc_spectrum, nrealizations):
         """Complex sea state elevation amplitude [m] indexed by
         frequency and direction."""
         return wot.waves.irregular_wave(ndbc_spectrum.efth, nrealizations)
