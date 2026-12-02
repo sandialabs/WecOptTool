@@ -100,6 +100,36 @@ def abcd(pto_impedance, ndof):
     return wot.pto._make_abcd(pto_impedance, ndof)
 
 
+@pytest.fixture(scope="module")
+def wec(f1, nfreq):
+    """Empty WEC object."""
+    return wot.WEC(f1, nfreq, {}, ndof=1, inertia_in_forces=True)
+
+
+@pytest.fixture(scope="module")
+def kinematics():
+    """PTO kinematics matrix."""
+    return np.eye(1)
+
+
+@pytest.fixture(scope="module")
+def pid_p():
+    """PID controller proportional gains."""
+    return 2.1
+
+
+@pytest.fixture(scope="module")
+def pid_i():
+    """PID controller integral gains."""
+    return 3.4
+
+
+@pytest.fixture(scope="module")
+def pid_d():
+    """PID controller derivative gains."""
+    return 2.1
+
+
 class TestSupportFunctions:
     """Test the hidden support functions in the :python:`pto` module."""
 
@@ -176,31 +206,6 @@ class TestSupportFunctions:
 class TestControllers:
     """Test the different sample controllers implemented in the
     :python:`pto` module."""
-
-    @pytest.fixture(scope="class")
-    def wec(self, f1, nfreq):
-        """Empty WEC object."""
-        return wot.WEC(f1, nfreq, {}, ndof=1, inertia_in_forces=True)
-
-    @pytest.fixture(scope="class")
-    def kinematics(self,):
-        """PTO kinematics matrix."""
-        return np.eye(1)
-
-    @pytest.fixture(scope="class")
-    def pid_p(self,):
-        """PID controller proportional gains."""
-        return 2.1
-
-    @pytest.fixture(scope="class")
-    def pid_i(self,):
-        """PID controller integral gains."""
-        return 3.4
-
-    @pytest.fixture(scope="class")
-    def pid_d(self,):
-        """PID controller derivative gains."""
-        return 2.1
 
     @pytest.mark.parametrize('controller',
                              [None,wot.controllers.unstructured_controller()])
