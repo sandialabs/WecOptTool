@@ -1863,6 +1863,40 @@ def read_netcdf(fpath: Union[str, Path]) -> Dataset:
         ds.load()
     return cpy.io.xarray.merge_complex_values(ds)
 
+def _make_netcdf_safe(data: Dataset) -> Dataset:
+    """Return a copy of data with variables made safe for NetCDF export.
+
+    xarray/NetCDF cannot reliably encode pandas CategoricalDtype variables.
+    This can occur for labeled coordinates, such as Capytaine-generated DOF
+    labels. Convert categorical values to strings while preserving attrs and
+    non-dtype encoding metadata.
+    """
+    data = data.copy()
+
+    for name in list(data.variables):
+        variable = data[name]
+
+        is_categorical = (
+            getattr(variable.dtype, "name", None) == "category"
+            or hasattr(variable.dtype, "categories")
+        )
+
+        if is_categorical:
+            attrs = variable.attrs.copy()
+            encoding = variable.encoding.copy()
+            encoding.pop("dtype", None)
+
+            values = np.asarray(variable.values).astype(str)
+
+            if name in data.coords:
+                data = data.assign_coords({name: (variable.dims, values)})
+            else:
+                data[name] = (variable.dims, values)
+
+            data[name].attrs.update(attrs)
+            data[name].encoding.update(encoding)
+
+    return data
 
 def write_netcdf(fpath: Union[str, Path], data: Dataset) -> None:
     """Save an :py:class:`xarray.Dataset` with possibly complex entries as a
@@ -1882,7 +1916,9 @@ def write_netcdf(fpath: Union[str, Path], data: Dataset) -> None:
     --------
     read_netcdf,
     """
-    cpy.io.xarray.separate_complex_values(data).to_netcdf(fpath)
+    data = cpy.io.xarray.separate_complex_values(data)
+    data = _make_netcdf_safe(data)
+    data.to_netcdf(fpath)
 
 
 def check_radiation_damping(

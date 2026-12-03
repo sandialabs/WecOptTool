@@ -920,6 +920,45 @@ class TestReadWriteNetCDF:
         """
         assert hydro_data.equals(hydro_data_new)
 
+    def test_write_netcdf_categorical_coordinate(self, tmp_path):
+        """Test that categorical coordinates can be written to NetCDF.
+
+        Capytaine BEM results may contain pandas CategoricalDtype
+        coordinates for DOF labels. xarray cannot write those directly to
+        NetCDF, so write_netcdf should convert them to strings before writing.
+        """
+        pd = pytest.importorskip("pandas")
+
+        dofs = ["float__Heave", "spar__Heave", "Surge", "Pitch"]
+
+        categorical_dofs = pd.CategoricalIndex(
+            dofs,
+            name="radiating_dof",
+        )
+
+        data = xr.Dataset(
+            data_vars={
+                "complex_response": (
+                    ("radiating_dof",),
+                    np.array([1.0 + 1.0j, 2.0 + 2.0j, 3.0 + 3.0j, 4.0 + 4.0j]),
+                ),
+            },
+            coords={
+                "radiating_dof": categorical_dofs,
+            },
+        )
+
+        fpath = tmp_path / "categorical_dof.nc"
+
+        wot.write_netcdf(fpath, data)
+        data_new = wot.read_netcdf(fpath)
+
+        assert list(data_new["radiating_dof"].values.astype(str)) == dofs
+        np.testing.assert_allclose(
+            data_new["complex_response"].values,
+            data["complex_response"].values,
+        )
+
 
 class TestCheckRadiationDamping:
     """Test function :python:`check_radiation_damping`."""
